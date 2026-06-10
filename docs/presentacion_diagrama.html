@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Presentación — Sistema de Préstamos</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #0f172a;
+      color: #f1f5f9;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Barra superior ── */
+    .topbar {
+      background: #1e293b;
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #334155;
+    }
+    .topbar h1 { font-size: 15px; color: #94a3b8; font-weight: 500; }
+    .step-counter { font-size: 13px; color: #64748b; }
+
+    /* ── Área principal ── */
+    .main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Panel izquierdo — diagrama */
+    .diagram-panel {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    /* Panel derecho — explicación */
+    .info-panel {
+      width: 340px;
+      background: #1e293b;
+      border-left: 2px solid #334155;
+      display: flex;
+      flex-direction: column;
+      padding: 28px 24px;
+      gap: 16px;
+    }
+    .paso-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1e40af;
+      color: white;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .paso-titulo {
+      font-size: 20px;
+      font-weight: 700;
+      color: #f1f5f9;
+      line-height: 1.3;
+    }
+    .paso-subtitulo {
+      font-size: 13px;
+      color: #60a5fa;
+      font-weight: 600;
+      margin-top: -8px;
+    }
+    .paso-desc {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.7;
+    }
+    .paso-desc strong { color: #93c5fd; }
+    .tip-box {
+      background: #0f172a;
+      border-left: 3px solid #3b82f6;
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+    .tip-box .tip-label {
+      color: #60a5fa;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    /* Frase para decir en voz alta */
+    .frase-box {
+      background: #14532d22;
+      border: 1px solid #16a34a44;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #86efac;
+      line-height: 1.6;
+      font-style: italic;
+    }
+    .frase-box .frase-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #4ade80;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+      font-style: normal;
+    }
+
+    /* ── Barra de navegación ── */
+    .navbar {
+      background: #1e293b;
+      border-top: 2px solid #334155;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .nav-dots { display: flex; gap: 8px; align-items: center; }
+    .dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: #334155;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dot.active { background: #3b82f6; transform: scale(1.3); }
+    .btn {
+      padding: 9px 22px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-prev { background: #334155; color: #94a3b8; }
+    .btn-prev:hover { background: #475569; color: #f1f5f9; }
+    .btn-next { background: #1e40af; color: white; }
+    .btn-next:hover { background: #2563eb; }
+    .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    /* ── SVG highlight system ── */
+    .hl { transition: opacity 0.4s, filter 0.4s; }
+    .dim { opacity: 0.12; }
+    .glow { filter: drop-shadow(0 0 8px #60a5fa88); }
+
+    /* Tab switch */
+    .tab-btns { display: flex; gap: 6px; margin-bottom: 0; }
+    .tbtn {
+      padding: 6px 16px; font-size: 12px; font-weight: 600;
+      border-radius: 6px 6px 0 0; border: none; cursor: pointer;
+      background: #334155; color: #94a3b8;
+    }
+    .tbtn.on { background: #1e40af; color: white; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>🎓 Sistema de Préstamos de Biblioteca — Guía de Exposición</h1>
+  <span class="step-counter" id="sc">Paso 1 de 8</span>
+</div>
+
+<div class="main">
+  <!-- ── Diagrama ── -->
+  <div class="diagram-panel">
+    <div>
+      <div class="tab-btns">
+        <button class="tbtn on" onclick="setDiag('cld',this)">📊 Diagrama Causal</button>
+        <button class="tbtn" onclick="setDiag('sfd',this)">📦 Stocks y Flujos</button>
+      </div>
+
+      <!-- CLD SVG -->
+      <svg id="svg-cld" width="680" height="430" viewBox="0 0 680 430"
+           style="background:#0f172a;border-radius:0 12px 12px 12px;display:block">
+        <defs>
+          <marker id="ap" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#60a5fa"/></marker>
+          <marker id="an" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#f87171"/></marker>
+          <marker id="ag" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#4ade80"/></marker>
+        </defs>
+
+        <!-- ── Flechas ── -->
+        <g id="c-a1" class="hl"><path d="M 200,260 Q 240,330 298,355" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#ap)"/><text x="218" y="322" font-size="16" font-weight="bold" fill="#60a5fa">+</text></g>
+        <g id="c-a2" class="hl"><path d="M 292,348 Q 230,305 196,266" stroke="#f87171" stroke-width="2.2" fill="none" marker-end="url(#an)"/><text x="222" y="282" font-size="16" font-weight="bold" fill="#f87171">−</text></g>
+        <g id="c-a3" class="hl"><path d="M 390,355 Q 438,310 460,265" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#ap)"/><text x="442" y="316" font-size="16" font-weight="bold" fill="#60a5fa">+</text></g>
+        <g id="c-a4" class="hl"><path d="M 466,240 Q 442,175 406,140" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#ap)"/><text x="452" y="182" font-size="16" font-weight="bold" fill="#60a5fa">+</text></g>
+        <g id="c-a5" class="hl"><path d="M 288,122 Q 224,155 196,232" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#ap)"/><text x="214" y="168" font-size="16" font-weight="bold" fill="#60a5fa">+</text></g>
+        <g id="c-a6" class="hl"><path d="M 394,128 Q 440,158 463,238" stroke="#f87171" stroke-width="1.8" fill="none" stroke-dasharray="6,3" marker-end="url(#an)"/><text x="442" y="168" font-size="16" font-weight="bold" fill="#f87171">−</text></g>
+        <g id="c-a7" class="hl"><path d="M 480,262 Q 520,312 545,350" stroke="#60a5fa" stroke-width="2.2" fill="none" marker-end="url(#ap)"/><text x="524" y="308" font-size="16" font-weight="bold" fill="#60a5fa">+</text></g>
+        <g id="c-a8" class="hl"><path d="M 542,346 Q 520,295 478,270" stroke="#f87171" stroke-width="2.2" fill="none" marker-end="url(#an)"/><text x="498" y="298" font-size="16" font-weight="bold" fill="#f87171">−</text></g>
+        <g id="c-a9" class="hl"><path d="M 128,102 Q 158,158 186,226" stroke="#f87171" stroke-width="2.2" fill="none" marker-end="url(#an)"/><text x="136" y="168" font-size="16" font-weight="bold" fill="#f87171">−</text></g>
+        <g id="c-a10" class="hl"><path d="M 122,370 Q 154,320 186,266" stroke="#4ade80" stroke-width="2.2" fill="none" marker-end="url(#ag)"/><text x="130" y="330" font-size="16" font-weight="bold" fill="#4ade80">+</text></g>
+
+        <!-- ── Nodos ── -->
+        <g id="c-disp" class="hl">
+          <ellipse cx="200" cy="250" rx="68" ry="26" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.2"/>
+          <text x="200" y="255" text-anchor="middle" font-size="13" font-weight="bold" fill="#bfdbfe">Disponibilidad</text>
+        </g>
+        <g id="c-prest" class="hl">
+          <ellipse cx="472" cy="252" rx="54" ry="26" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.2"/>
+          <text x="472" y="257" text-anchor="middle" font-size="13" font-weight="bold" fill="#bfdbfe">Prestamo</text>
+        </g>
+        <g id="c-dev" class="hl">
+          <ellipse cx="340" cy="118" rx="78" ry="25" fill="#4c1d95" stroke="#a78bfa" stroke-width="2"/>
+          <text x="340" y="114" text-anchor="middle" font-size="12" font-weight="bold" fill="#ddd6fe">Tasa de</text>
+          <text x="340" y="128" text-anchor="middle" font-size="12" font-weight="bold" fill="#ddd6fe">devoluciones</text>
+        </g>
+        <g id="c-tprest" class="hl">
+          <ellipse cx="340" cy="368" rx="74" ry="25" fill="#4c1d95" stroke="#a78bfa" stroke-width="2"/>
+          <text x="340" y="364" text-anchor="middle" font-size="12" font-weight="bold" fill="#ddd6fe">Tasa de</text>
+          <text x="340" y="378" text-anchor="middle" font-size="12" font-weight="bold" fill="#ddd6fe">prestamos</text>
+        </g>
+        <g id="c-perd" class="hl">
+          <ellipse cx="92" cy="86" rx="62" ry="23" fill="#422006" stroke="#f59e0b" stroke-width="2"/>
+          <text x="92" y="82" text-anchor="middle" font-size="12" font-weight="bold" fill="#fde68a">Tasa de</text>
+          <text x="92" y="95" text-anchor="middle" font-size="12" font-weight="bold" fill="#fde68a">pérdidas</text>
+          <circle cx="92" cy="117" r="5" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+        </g>
+        <g id="c-adq" class="hl">
+          <ellipse cx="92" cy="385" rx="58" ry="23" fill="#052e16" stroke="#4ade80" stroke-width="2"/>
+          <text x="92" y="390" text-anchor="middle" font-size="12" font-weight="bold" fill="#86efac">Adquisiciones</text>
+          <circle cx="92" cy="414" r="5" fill="none" stroke="#4ade80" stroke-width="1.8"/>
+        </g>
+        <g id="c-exp" class="hl">
+          <ellipse cx="568" cy="368" rx="78" ry="23" fill="#4c1d95" stroke="#a78bfa" stroke-width="2"/>
+          <text x="568" y="364" text-anchor="middle" font-size="11" font-weight="bold" fill="#ddd6fe">Tasa de expiración</text>
+          <text x="568" y="377" text-anchor="middle" font-size="11" font-weight="bold" fill="#ddd6fe">de prestamos</text>
+        </g>
+
+        <!-- Lazos -->
+        <text id="c-lb1" class="hl" x="262" y="248" font-size="14" fill="#475569" font-style="italic" font-weight="bold">B1</text>
+        <text id="c-lb2" class="hl" x="398" y="248" font-size="14" fill="#475569" font-style="italic" font-weight="bold">B2</text>
+        <text id="c-lb3" class="hl" x="516" y="328" font-size="14" fill="#475569" font-style="italic" font-weight="bold">B3</text>
+      </svg>
+
+      <!-- SFD SVG -->
+      <svg id="svg-sfd" width="680" height="430" viewBox="0 0 680 430"
+           style="background:#0f172a;border-radius:0 12px 12px 12px;display:none">
+        <defs>
+          <marker id="sfa" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#60a5fa"/></marker>
+          <marker id="sia" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#a78bfa"/></marker>
+        </defs>
+
+        <!-- Nubes -->
+        <g id="s-cnube1" class="hl"><ellipse cx="38" cy="172" rx="18" ry="12" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/><path d="M28,168 Q32,162 38,161 Q44,162 48,168" stroke="#64748b" stroke-width="1.5" fill="#1e293b"/></g>
+        <g id="s-cnube2" class="hl"><ellipse cx="38" cy="218" rx="18" ry="12" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/><path d="M28,214 Q32,208 38,207 Q44,208 48,214" stroke="#64748b" stroke-width="1.5" fill="#1e293b"/></g>
+        <g id="s-cnube3" class="hl"><ellipse cx="644" cy="195" rx="18" ry="12" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/><path d="M634,191 Q638,185 644,184 Q650,185 654,191" stroke="#64748b" stroke-width="1.5" fill="#1e293b"/></g>
+
+        <!-- TUBERÍA SUPERIOR: devoluciones Prestamos→Disponibilidad -->
+        <g id="s-tdev" class="hl">
+          <line x1="450" y1="172" x2="56" y2="172" stroke="#60a5fa" stroke-width="3"/>
+          <polygon points="218,167 234,172 218,177" fill="#60a5fa"/>
+          <circle cx="330" cy="172" r="13" fill="#0f172a" stroke="#60a5fa" stroke-width="2.2"/>
+          <line x1="321" y1="163" x2="339" y2="181" stroke="#60a5fa" stroke-width="2.5"/>
+          <line x1="339" y1="163" x2="321" y2="181" stroke="#60a5fa" stroke-width="2.5"/>
+          <text x="330" y="157" text-anchor="middle" font-size="10" fill="#93c5fd">Tasa de devoluciones</text>
+        </g>
+
+        <!-- TUBERÍA INFERIOR: prestamos Disponibilidad→Prestamos -->
+        <g id="s-tpres" class="hl">
+          <line x1="234" y1="218" x2="450" y2="218" stroke="#60a5fa" stroke-width="3"/>
+          <polygon points="433,213 450,218 433,223" fill="#60a5fa"/>
+          <circle cx="330" cy="218" r="13" fill="#0f172a" stroke="#60a5fa" stroke-width="2.2"/>
+          <line x1="321" y1="209" x2="339" y2="227" stroke="#60a5fa" stroke-width="2.5"/>
+          <line x1="339" y1="209" x2="321" y2="227" stroke="#60a5fa" stroke-width="2.5"/>
+          <text x="330" y="244" text-anchor="middle" font-size="10" fill="#93c5fd">Tasa de prestamos</text>
+        </g>
+
+        <!-- TUBERÍA IZQ ARRIBA: pérdidas -->
+        <g id="s-tperd" class="hl">
+          <line x1="130" y1="172" x2="56" y2="172" stroke="#60a5fa" stroke-width="3"/>
+          <polygon points="57,167 42,172 57,177" fill="#60a5fa"/>
+          <circle cx="92" cy="172" r="13" fill="#0f172a" stroke="#60a5fa" stroke-width="2.2"/>
+          <line x1="83" y1="163" x2="101" y2="181" stroke="#60a5fa" stroke-width="2.5"/>
+          <line x1="101" y1="163" x2="83" y2="181" stroke="#60a5fa" stroke-width="2.5"/>
+          <text x="92" y="155" text-anchor="middle" font-size="9.5" fill="#93c5fd">Tasa de</text>
+          <text x="92" y="146" text-anchor="middle" font-size="9.5" fill="#93c5fd">pérdidas</text>
+        </g>
+
+        <!-- TUBERÍA IZQ ABAJO: adquisiciones -->
+        <g id="s-tadq" class="hl">
+          <line x1="56" y1="218" x2="130" y2="218" stroke="#60a5fa" stroke-width="3"/>
+          <polygon points="115,213 130,218 115,223" fill="#60a5fa"/>
+          <circle cx="92" cy="218" r="13" fill="#0f172a" stroke="#60a5fa" stroke-width="2.2"/>
+          <line x1="83" y1="209" x2="101" y2="227" stroke="#60a5fa" stroke-width="2.5"/>
+          <line x1="101" y1="209" x2="83" y2="227" stroke="#60a5fa" stroke-width="2.5"/>
+          <text x="92" y="244" text-anchor="middle" font-size="9.5" fill="#93c5fd">Adquisiciones</text>
+        </g>
+
+        <!-- TUBERÍA DERECHA: expiración -->
+        <g id="s-texp" class="hl">
+          <line x1="550" y1="195" x2="626" y2="195" stroke="#60a5fa" stroke-width="3"/>
+          <polygon points="626,190 642,195 626,200" fill="#60a5fa"/>
+          <circle cx="590" cy="195" r="13" fill="#0f172a" stroke="#60a5fa" stroke-width="2.2"/>
+          <line x1="581" y1="186" x2="599" y2="204" stroke="#60a5fa" stroke-width="2.5"/>
+          <line x1="599" y1="186" x2="581" y2="204" stroke="#60a5fa" stroke-width="2.5"/>
+          <text x="590" y="220" text-anchor="middle" font-size="9" fill="#93c5fd">Tasa de expiración</text>
+        </g>
+
+        <!-- Stocks -->
+        <g id="s-sdisp" class="hl">
+          <rect x="130" y="155" width="104" height="50" rx="3" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.5"/>
+          <text x="182" y="184" text-anchor="middle" font-size="12" font-weight="bold" fill="#bfdbfe">Disponibilidad</text>
+        </g>
+        <g id="s-spres" class="hl">
+          <rect x="450" y="169" width="100" height="50" rx="3" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.5"/>
+          <text x="500" y="198" text-anchor="middle" font-size="12" font-weight="bold" fill="#bfdbfe">Prestamos</text>
+        </g>
+
+        <!-- Auxiliares -->
+        <g id="s-tmp" class="hl">
+          <ellipse cx="330" cy="100" rx="82" ry="20" fill="#2e1065" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="330" y="96" text-anchor="middle" font-size="10" fill="#ddd6fe">Tiempo promedio</text>
+          <text x="330" y="109" text-anchor="middle" font-size="10" fill="#ddd6fe">de prestamo</text>
+          <line x1="330" y1="120" x2="330" y2="158" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#sia)"/>
+        </g>
+        <g id="s-fpres" class="hl">
+          <ellipse cx="248" cy="298" rx="68" ry="18" fill="#2e1065" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="248" y="303" text-anchor="middle" font-size="10" fill="#ddd6fe">fraccion de prestamo</text>
+          <path d="M 295,285 Q 316,262 324,232" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4,2" fill="none" marker-end="url(#sia)"/>
+        </g>
+        <g id="s-fperd" class="hl">
+          <ellipse cx="132" cy="100" rx="60" ry="18" fill="#2e1065" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="132" y="105" text-anchor="middle" font-size="10" fill="#ddd6fe">fraccion de perdida</text>
+          <path d="M 112,118 Q 98,140 92,158" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4,2" fill="none" marker-end="url(#sia)"/>
+        </g>
+        <g id="s-fexp" class="hl">
+          <ellipse cx="548" cy="298" rx="62" ry="18" fill="#2e1065" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="548" y="303" text-anchor="middle" font-size="10" fill="#ddd6fe">tasa de expiración</text>
+          <path d="M 565,278 Q 576,256 584,210" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4,2" fill="none" marker-end="url(#sia)"/>
+        </g>
+
+        <!-- Influencias stock → flujo -->
+        <g id="s-inf1" class="hl"><path d="M 182,205 Q 224,252 316,225" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4,2" fill="none" marker-end="url(#sia)"/></g>
+        <g id="s-inf2" class="hl"><path d="M 500,169 Q 468,148 348,168" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4,2" fill="none" marker-end="url(#sia)"/></g>
+        <g id="s-inf3" class="hl"><path d="M 152,172 Q 120,172 106,172" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4,2" fill="none" marker-end="url(#sia)"/></g>
+        <g id="s-inf4" class="hl"><path d="M 550,195 Q 568,195 577,195" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4,2" fill="none" marker-end="url(#sia)"/></g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ── Panel explicación ── -->
+  <div class="info-panel" id="info">
+    <!-- contenido dinámico -->
+  </div>
+</div>
+
+<!-- ── Navbar ── -->
+<div class="navbar">
+  <button class="btn btn-prev" id="btnPrev" onclick="nav(-1)">◀ Anterior</button>
+  <div class="nav-dots" id="dots"></div>
+  <button class="btn btn-next" id="btnNext" onclick="nav(1)">Siguiente ▶</button>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  PASOS DE LA PRESENTACIÓN
+// ══════════════════════════════════════════
+const pasos = [
+  {
+    diag: 'cld',
+    titulo: 'El Sistema Completo',
+    subtitulo: 'Visión general del diagrama causal',
+    desc: `Este diagrama muestra <strong>cómo se relacionan</strong> todas las variables del sistema de préstamos de una biblioteca.<br><br>
+           Cada nodo es una variable. Las flechas muestran <strong>causa y efecto</strong>.<br><br>
+           El signo <strong style="color:#60a5fa">+</strong> significa que ambas variables se mueven en el mismo sentido.<br>
+           El signo <strong style="color:#f87171">−</strong> significa que se mueven en sentido contrario.`,
+    frase: '"Este diagrama representa el ciclo de vida de los libros en la biblioteca: cómo salen, regresan y se pierden."',
+    tip: 'Señala el diagrama completo antes de entrar al detalle.',
+    highlight: 'all',
+    sfd_highlight: 'all'
+  },
+  {
+    diag: 'cld',
+    titulo: 'Los Dos Stocks',
+    subtitulo: 'Disponibilidad y Prestamo',
+    desc: `Un <strong>stock</strong> es lo que se acumula en el sistema — como el agua en un tanque.<br><br>
+           <strong style="color:#bfdbfe">Disponibilidad</strong>: libros en el estante, listos para prestar.<br><br>
+           <strong style="color:#bfdbfe">Prestamo</strong>: libros actualmente fuera de la biblioteca, en manos de usuarios.`,
+    frase: '"En cualquier momento, un libro está en uno de dos estados: disponible en el estante, o prestado a alguien."',
+    tip: 'En el SFD estos son los rectángulos.',
+    highlight: ['c-disp','c-prest'],
+    sfd_highlight: ['s-sdisp','s-spres']
+  },
+  {
+    diag: 'cld',
+    titulo: 'Tasa de Préstamos',
+    subtitulo: 'El flujo que mueve libros del estante al usuario',
+    desc: `La <strong style="color:#ddd6fe">Tasa de préstamos</strong> es la velocidad a la que los libros salen de Disponibilidad y entran a Prestamo.<br><br>
+           <strong style="color:#60a5fa">Disponibilidad → (+) → Tasa de préstamos</strong>: más libros disponibles = más se pueden prestar.<br><br>
+           <strong style="color:#f87171">Tasa de préstamos → (−) → Disponibilidad</strong>: más préstamos = menos libros en el estante.`,
+    frase: '"A mayor disponibilidad, más préstamos ocurren, lo que a su vez reduce la disponibilidad. Esto es el lazo B1."',
+    tip: 'Señala el lazo B1 en el diagrama.',
+    highlight: ['c-disp','c-tprest','c-a1','c-a2','c-a3','c-lb1'],
+    sfd_highlight: ['s-sdisp','s-spres','s-tpres','s-fpres','s-inf1']
+  },
+  {
+    diag: 'cld',
+    titulo: 'Tasa de Devoluciones',
+    subtitulo: 'El flujo que regresa libros al estante',
+    desc: `La <strong style="color:#ddd6fe">Tasa de devoluciones</strong> lleva libros de Prestamo de vuelta a Disponibilidad.<br><br>
+           <strong style="color:#60a5fa">Prestamo → (+) → Tasa de devoluciones</strong>: más libros prestados = más devoluciones esperadas.<br><br>
+           <strong style="color:#60a5fa">Tasa de devoluciones → (+) → Disponibilidad</strong>: las devoluciones reponen el estante.<br><br>
+           Depende del <strong>Tiempo promedio de préstamo</strong> (ej. 3 meses).`,
+    frase: '"Cuantos más libros estén prestados, más devoluciones llegan, formando el lazo de equilibrio B2."',
+    tip: 'Señala el lazo B2 — el loop derecho del diagrama.',
+    highlight: ['c-dev','c-prest','c-disp','c-a4','c-a5','c-a6','c-lb2'],
+    sfd_highlight: ['s-spres','s-sdisp','s-tdev','s-tmp','s-inf2']
+  },
+  {
+    diag: 'cld',
+    titulo: 'Tasa de Expiración',
+    subtitulo: 'Libros prestados que no regresan',
+    desc: `La <strong style="color:#ddd6fe">Tasa de expiración</strong> representa libros que <strong>salen del sistema definitivamente</strong> desde el estado de Prestamo.<br><br>
+           Puede ser: libros perdidos por el usuario, robados, o deteriorados mientras estaban prestados.<br><br>
+           <strong style="color:#60a5fa">Prestamo → (+) → Tasa expiración</strong><br>
+           <strong style="color:#f87171">Tasa expiración → (−) → Prestamo</strong>`,
+    frase: '"No todos los libros regresan. La tasa de expiración captura esa pérdida permanente desde el estado prestado."',
+    tip: 'Señala el lazo B3 — la salida del lado derecho.',
+    highlight: ['c-prest','c-exp','c-a7','c-a8','c-lb3'],
+    sfd_highlight: ['s-spres','s-texp','s-fexp','s-inf4','s-cnube3']
+  },
+  {
+    diag: 'cld',
+    titulo: 'Variables Exógenas',
+    subtitulo: 'Adquisiciones y Tasa de Pérdidas',
+    desc: `Estas variables vienen de <strong>fuera del sistema</strong> (el círculo pequeño indica que son externas).<br><br>
+           <strong style="color:#86efac">Adquisiciones (+)</strong>: compra de libros nuevos — alimenta Disponibilidad.<br><br>
+           <strong style="color:#fde68a">Tasa de pérdidas (−)</strong>: libros dañados o perdidos desde el estante — reduce Disponibilidad.<br><br>
+           Son los únicos puntos donde una <strong>política externa</strong> puede controlar el sistema.`,
+    frase: '"Estas dos variables son las palancas de control: podemos comprar más libros o implementar medidas para reducir pérdidas."',
+    tip: 'El círculo bajo la variable indica que es exógena — no depende de otras variables del modelo.',
+    highlight: ['c-adq','c-perd','c-disp','c-a9','c-a10'],
+    sfd_highlight: ['s-sdisp','s-tadq','s-tperd','s-fperd','s-cnube1','s-cnube2']
+  },
+  {
+    diag: 'sfd',
+    titulo: 'Del Causal al Stock-Flujo',
+    subtitulo: 'La misma lógica, representación cuantificable',
+    desc: `El <strong>diagrama de stocks y flujos</strong> traduce las relaciones causales a una estructura <strong>simulable</strong>.<br><br>
+           <strong>Rectángulos</strong> = Stocks (acumuladores)<br>
+           <strong>Válvulas ✕</strong> = Tasas de flujo (velocidad)<br>
+           <strong>Nubes ○</strong> = Fuentes o sumideros externos<br>
+           <strong>Líneas punteadas</strong> = Influencias (información)`,
+    frase: '"Si el diagrama causal nos dice el qué y el porqué, el diagrama de stocks y flujos nos dice el cómo y el cuánto."',
+    tip: 'Muestra ambos diagramas juntos para que la audiencia vea la correspondencia.',
+    highlight: 'all',
+    sfd_highlight: 'all'
+  },
+  {
+    diag: 'sfd',
+    titulo: 'Los Tres Lazos en Acción',
+    subtitulo: 'Comportamiento del sistema',
+    desc: `Los tres lazos balanceadores producen un comportamiento predecible:<br><br>
+           <strong style="color:#60a5fa">B1</strong>: Si Disponibilidad sube → préstamos aumentan → Disponibilidad baja. <em>Se regula solo.</em><br><br>
+           <strong style="color:#60a5fa">B2</strong>: Si Prestamos sube → devoluciones aumentan → Prestamos baja. <em>Los libros regresan.</em><br><br>
+           <strong style="color:#60a5fa">B3</strong>: Si Prestamos sube → más expiraciones → Prestamos baja. <em>Pérdida permanente.</em>`,
+    frase: '"En equilibrio, el sistema tiende a estabilizarse. Si el inventario se agota, solo las Adquisiciones pueden reponerlo desde afuera."',
+    tip: 'Conclusión final: resaltar que la única palanca de crecimiento es Adquisiciones.',
+    highlight: 'all',
+    sfd_highlight: 'all'
+  }
+];
+
+// ══════════════════════════════════════════
+//  ESTADO
+// ══════════════════════════════════════════
+let step = 0;
+let curDiag = 'cld';
+
+const allCLD = ['c-a1','c-a2','c-a3','c-a4','c-a5','c-a6','c-a7','c-a8','c-a9','c-a10',
+                 'c-disp','c-prest','c-dev','c-tprest','c-perd','c-adq','c-exp','c-lb1','c-lb2','c-lb3'];
+const allSFD = ['s-cnube1','s-cnube2','s-cnube3','s-tdev','s-tpres','s-tperd','s-tadq','s-texp',
+                's-sdisp','s-spres','s-tmp','s-fpres','s-fperd','s-fexp','s-inf1','s-inf2','s-inf3','s-inf4'];
+
+function render() {
+  const p = pasos[step];
+
+  // cambiar diagrama si es necesario
+  setDiagSilent(p.diag);
+
+  // info panel
+  document.getElementById('info').innerHTML = `
+    <div class="paso-badge">PASO ${step+1} DE ${pasos.length}</div>
+    <div class="paso-titulo">${p.titulo}</div>
+    <div class="paso-subtitulo">${p.subtitulo}</div>
+    <div class="paso-desc">${p.desc}</div>
+    <div class="frase-box"><div class="frase-label">💬 DI EN TU EXPOSICIÓN</div>${p.frase}</div>
+    <div class="tip-box"><div class="tip-label">💡 CONSEJO</div>${p.tip}</div>
+  `;
+
+  // dots
+  const dots = document.getElementById('dots');
+  dots.innerHTML = pasos.map((_,i) =>
+    `<div class="dot ${i===step?'active':''}" onclick="goTo(${i})"></div>`).join('');
+
+  // step counter
+  document.getElementById('sc').textContent = `Paso ${step+1} de ${pasos.length}`;
+
+  // botones
+  document.getElementById('btnPrev').disabled = step === 0;
+  document.getElementById('btnNext').disabled = step === pasos.length - 1;
+
+  // highlight
+  applyHighlight(p.diag === 'cld' ? allCLD : allSFD,
+                 p.diag === 'cld' ? p.highlight : p.sfd_highlight);
+}
+
+function applyHighlight(all, hl) {
+  all.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('dim','glow');
+    if (hl === 'all') {
+      el.classList.add('glow');
+    } else if (hl && hl.includes(id)) {
+      el.classList.add('glow');
+    } else {
+      el.classList.add('dim');
+    }
+  });
+}
+
+function setDiag(id, btn) {
+  setDiagSilent(id);
+  document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+}
+function setDiagSilent(id) {
+  curDiag = id;
+  document.getElementById('svg-cld').style.display = id==='cld' ? 'block' : 'none';
+  document.getElementById('svg-sfd').style.display = id==='sfd' ? 'block' : 'none';
+  document.querySelectorAll('.tbtn').forEach((b,i) => {
+    b.classList.toggle('on', (i===0 && id==='cld') || (i===1 && id==='sfd'));
+  });
+}
+
+function nav(d) { if (step+d>=0 && step+d<pasos.length) { step+=d; render(); } }
+function goTo(i) { step=i; render(); }
+
+// Teclado
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') nav(1);
+  if (e.key === 'ArrowLeft') nav(-1);
+});
+
+render();
+</script>
+</body>
+</html>

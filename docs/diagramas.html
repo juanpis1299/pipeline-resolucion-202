@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Diagramas - Sistema de Préstamos</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; padding: 24px; }
+    h1 { color: #1a1a2e; margin-bottom: 18px; font-size: 20px; }
+    .tabs { display: flex; gap: 4px; margin-bottom: 0; }
+    .tab {
+      padding: 10px 26px; cursor: pointer;
+      background: #cbd5e1; border-radius: 8px 8px 0 0;
+      font-weight: 600; color: #475569; transition: all 0.2s; font-size: 14px;
+    }
+    .tab.active { background: white; color: #1e40af; }
+    .panel { background: white; border-radius: 0 12px 12px 12px; padding: 28px 24px 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); display: none; overflow-x: auto; }
+    .panel.active { display: block; }
+    .legend { margin-top: 18px; padding: 14px 18px; background: #f8fafc; border-radius: 8px; font-size: 13px; border-left: 3px solid #1e40af; }
+    .legend h3 { margin-bottom: 8px; color: #1e40af; font-size: 13px; }
+    .legend-row { display: flex; align-items: flex-start; gap: 10px; margin: 5px 0; color: #374151; }
+    .badge { display: inline-block; padding: 1px 8px; border-radius: 12px; font-weight: 700; font-size: 13px; min-width: 26px; text-align: center; }
+    code { font-family: monospace; background: #f1f5f9; padding: 2px 7px; border-radius: 4px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>🔄 Sistema de Préstamos de Biblioteca — Diagramas Vensim</h1>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('cld', this)">📊 Diagrama Causal (CLD)</div>
+    <div class="tab" onclick="switchTab('sfd', this)">📦 Stocks y Flujos (SFD)</div>
+  </div>
+
+  <!-- ═══════════════════ CLD ═══════════════════ -->
+  <div id="cld" class="panel active">
+    <svg width="800" height="500" viewBox="0 0 800 500">
+      <defs>
+        <marker id="ap" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+          <polygon points="0 0,10 3.5,0 7" fill="#1e40af"/>
+        </marker>
+        <marker id="an" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+          <polygon points="0 0,10 3.5,0 7" fill="#dc2626"/>
+        </marker>
+        <marker id="ag" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+          <polygon points="0 0,10 3.5,0 7" fill="#16a34a"/>
+        </marker>
+      </defs>
+
+      <!-- ── Flechas causales ── -->
+
+      <!-- 1. Disponibilidad (+)→ Tasa de prestamos -->
+      <path d="M 248,268 Q 295,342 355,368" stroke="#1e40af" stroke-width="2" fill="none" marker-end="url(#ap)"/>
+      <text x="266" y="330" font-size="15" font-weight="bold" fill="#1e40af">+</text>
+
+      <!-- 2. Tasa de prestamos (−)→ Disponibilidad -->
+      <path d="M 348,360 Q 278,318 243,274" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#an)"/>
+      <text x="274" y="296" font-size="15" font-weight="bold" fill="#dc2626">−</text>
+
+      <!-- 3. Tasa de prestamos (+)→ Prestamo -->
+      <path d="M 458,360 Q 515,318 543,268" stroke="#1e40af" stroke-width="2" fill="none" marker-end="url(#ap)"/>
+      <text x="516" y="330" font-size="15" font-weight="bold" fill="#1e40af">+</text>
+
+      <!-- 4. Prestamo (+)→ Tasa de devoluciones -->
+      <path d="M 548,240 Q 516,172 462,140" stroke="#1e40af" stroke-width="2" fill="none" marker-end="url(#ap)"/>
+      <text x="526" y="182" font-size="15" font-weight="bold" fill="#1e40af">+</text>
+
+      <!-- 5. Tasa de devoluciones (+)→ Disponibilidad -->
+      <path d="M 346,130 Q 278,160 244,240" stroke="#1e40af" stroke-width="2" fill="none" marker-end="url(#ap)"/>
+      <text x="262" y="174" font-size="15" font-weight="bold" fill="#1e40af">+</text>
+
+      <!-- 6. Tasa de devoluciones (−)→ Prestamo (punteado, implícito) -->
+      <path d="M 460,132 Q 514,162 546,237" stroke="#dc2626" stroke-width="1.8" fill="none" stroke-dasharray="6,3" marker-end="url(#an)"/>
+      <text x="518" y="172" font-size="15" font-weight="bold" fill="#dc2626">−</text>
+
+      <!-- 7. Prestamo (+)→ Tasa de expiracion -->
+      <path d="M 566,260 Q 618,318 643,358" stroke="#1e40af" stroke-width="2" fill="none" marker-end="url(#ap)"/>
+      <text x="618" y="310" font-size="15" font-weight="bold" fill="#1e40af">+</text>
+
+      <!-- 8. Tasa de expiracion (−)→ Prestamo -->
+      <path d="M 642,354 Q 622,300 568,270" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#an)"/>
+      <text x="589" y="300" font-size="15" font-weight="bold" fill="#dc2626">−</text>
+
+      <!-- 9. Tasa de perdidas (−)→ Disponibilidad -->
+      <path d="M 172,104 Q 204,162 234,232" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#an)"/>
+      <text x="183" y="170" font-size="15" font-weight="bold" fill="#dc2626">−</text>
+
+      <!-- 10. Adquisiciones (+)→ Disponibilidad -->
+      <path d="M 165,376 Q 198,320 234,270" stroke="#16a34a" stroke-width="2" fill="none" marker-end="url(#ag)"/>
+      <text x="180" y="334" font-size="15" font-weight="bold" fill="#16a34a">+</text>
+
+      <!-- ── Nodos ── -->
+
+      <!-- Disponibilidad -->
+      <ellipse cx="250" cy="252" rx="72" ry="27" fill="#dbeafe" stroke="#1e40af" stroke-width="2.2"/>
+      <text x="250" y="257" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e40af">Disponibilidad</text>
+
+      <!-- Prestamo -->
+      <ellipse cx="560" cy="252" rx="58" ry="27" fill="#dbeafe" stroke="#1e40af" stroke-width="2.2"/>
+      <text x="560" y="257" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e40af">Prestamo</text>
+
+      <!-- Tasa de devoluciones -->
+      <ellipse cx="400" cy="122" rx="82" ry="26" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+      <text x="400" y="118" text-anchor="middle" font-size="12" font-weight="bold" fill="#7c3aed">Tasa de</text>
+      <text x="400" y="132" text-anchor="middle" font-size="12" font-weight="bold" fill="#7c3aed">devoluciones</text>
+
+      <!-- Tasa de prestamos -->
+      <ellipse cx="400" cy="375" rx="78" ry="26" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+      <text x="400" y="371" text-anchor="middle" font-size="12" font-weight="bold" fill="#7c3aed">Tasa de</text>
+      <text x="400" y="385" text-anchor="middle" font-size="12" font-weight="bold" fill="#7c3aed">prestamos</text>
+
+      <!-- Tasa de perdidas (exógena) -->
+      <ellipse cx="135" cy="88" rx="65" ry="24" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+      <text x="135" y="84" text-anchor="middle" font-size="12" font-weight="bold" fill="#92400e">Tasa de</text>
+      <text x="135" y="98" text-anchor="middle" font-size="12" font-weight="bold" fill="#92400e">pérdidas</text>
+      <circle cx="135" cy="120" r="5" fill="none" stroke="#ca8a04" stroke-width="1.8"/>
+
+      <!-- Adquisiciones (exógena) -->
+      <ellipse cx="135" cy="392" rx="62" ry="24" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="135" y="397" text-anchor="middle" font-size="12" font-weight="bold" fill="#15803d">Adquisiciones</text>
+      <circle cx="135" cy="422" r="5" fill="none" stroke="#16a34a" stroke-width="1.8"/>
+
+      <!-- Tasa de expiracion -->
+      <ellipse cx="668" cy="375" rx="82" ry="24" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+      <text x="668" y="371" text-anchor="middle" font-size="11" font-weight="bold" fill="#7c3aed">Tasa de expiración</text>
+      <text x="668" y="384" text-anchor="middle" font-size="11" font-weight="bold" fill="#7c3aed">de prestamos</text>
+
+      <!-- Etiquetas de lazos -->
+      <text x="312" y="248" font-size="14" fill="#9ca3af" font-style="italic" font-weight="bold">B1</text>
+      <text x="480" y="248" font-size="14" fill="#9ca3af" font-style="italic" font-weight="bold">B2</text>
+      <text x="618" y="340" font-size="14" fill="#9ca3af" font-style="italic" font-weight="bold">B3</text>
+
+      <!-- Nota pie -->
+      <text x="20" y="488" font-size="11" fill="#9ca3af">○ = Variable exógena   - - - = relación implícita (flujo bidireccional)</text>
+    </svg>
+
+    <div class="legend">
+      <h3>Lazos de retroalimentación identificados</h3>
+      <div class="legend-row">
+        <span class="badge" style="background:#dbeafe;color:#1e40af">B1</span>
+        <span>Disponibilidad ↑ → Tasa de préstamos ↑ → Disponibilidad ↓ &nbsp;<em style="color:#6b7280">(Balanceador: regula la salida)</em></span>
+      </div>
+      <div class="legend-row">
+        <span class="badge" style="background:#dbeafe;color:#1e40af">B2</span>
+        <span>Préstamo ↑ → Tasa de devoluciones ↑ → Préstamo ↓ &nbsp;<em style="color:#6b7280">(Balanceador: regula el retorno)</em></span>
+      </div>
+      <div class="legend-row">
+        <span class="badge" style="background:#dbeafe;color:#1e40af">B3</span>
+        <span>Préstamo ↑ → Tasa de expiración ↑ → Préstamo ↓ &nbsp;<em style="color:#6b7280">(Balanceador: pérdida permanente)</em></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ SFD ═══════════════════ -->
+  <div id="sfd" class="panel">
+    <svg width="840" height="420" viewBox="0 0 840 420">
+      <defs>
+        <marker id="fa" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+          <polygon points="0 0,10 3.5,0 7" fill="#1e3a8a"/>
+        </marker>
+        <marker id="ia" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0,8 3,0 6" fill="#7c3aed"/>
+        </marker>
+      </defs>
+
+      <!-- ── Nubes ── -->
+      <!-- Nube izq-arriba (sumidero pérdidas) -->
+      <ellipse cx="42" cy="182" rx="20" ry="14" fill="white" stroke="#94a3b8" stroke-width="1.5"/>
+      <path d="M30,178 Q35,170 42,169 Q49,170 54,178" stroke="#94a3b8" stroke-width="1.5" fill="white"/>
+
+      <!-- Nube izq-abajo (fuente adquisiciones) -->
+      <ellipse cx="42" cy="232" rx="20" ry="14" fill="white" stroke="#94a3b8" stroke-width="1.5"/>
+      <path d="M30,228 Q35,220 42,219 Q49,220 54,228" stroke="#94a3b8" stroke-width="1.5" fill="white"/>
+
+      <!-- Nube derecha (sumidero expiración) -->
+      <ellipse cx="798" cy="207" rx="20" ry="14" fill="white" stroke="#94a3b8" stroke-width="1.5"/>
+      <path d="M786,203 Q791,195 798,194 Q805,195 810,203" stroke="#94a3b8" stroke-width="1.5" fill="white"/>
+
+      <!-- ── Tuberías horizontales ── -->
+
+      <!-- TUBERÍA SUPERIOR: Tasa de devoluciones (Prestamos → Disponibilidad) -->
+      <line x1="555" y1="182" x2="62" y2="182" stroke="#1e3a8a" stroke-width="3"/>
+      <polygon points="278,177 295,182 278,187" fill="#1e3a8a"/>
+
+      <!-- Válvula superior -->
+      <circle cx="410" cy="182" r="13" fill="white" stroke="#1e3a8a" stroke-width="2.2"/>
+      <line x1="401" y1="173" x2="419" y2="191" stroke="#1e3a8a" stroke-width="2.5"/>
+      <line x1="419" y1="173" x2="401" y2="191" stroke="#1e3a8a" stroke-width="2.5"/>
+
+      <!-- TUBERÍA INFERIOR: Tasa de prestamos (Disponibilidad → Prestamos) -->
+      <line x1="295" y1="232" x2="555" y2="232" stroke="#1e3a8a" stroke-width="3"/>
+      <polygon points="538,227 555,232 538,237" fill="#1e3a8a"/>
+
+      <!-- Válvula inferior -->
+      <circle cx="410" cy="232" r="13" fill="white" stroke="#1e3a8a" stroke-width="2.2"/>
+      <line x1="401" y1="223" x2="419" y2="241" stroke="#1e3a8a" stroke-width="2.5"/>
+      <line x1="419" y1="223" x2="401" y2="241" stroke="#1e3a8a" stroke-width="2.5"/>
+
+      <!-- TUBERÍA IZQ ARRIBA: Tasa de perdidas (Disponibilidad → nube) -->
+      <line x1="168" y1="182" x2="62" y2="182" stroke="#1e3a8a" stroke-width="3"/>
+      <polygon points="63,177 47,182 63,187" fill="#1e3a8a"/>
+
+      <!-- Válvula pérdidas -->
+      <circle cx="112" cy="182" r="13" fill="white" stroke="#1e3a8a" stroke-width="2.2"/>
+      <line x1="103" y1="173" x2="121" y2="191" stroke="#1e3a8a" stroke-width="2.5"/>
+      <line x1="121" y1="173" x2="103" y2="191" stroke="#1e3a8a" stroke-width="2.5"/>
+
+      <!-- TUBERÍA IZQ ABAJO: Adquisiciones (nube → Disponibilidad) -->
+      <line x1="62" y1="232" x2="168" y2="232" stroke="#1e3a8a" stroke-width="3"/>
+      <polygon points="152,227 168,232 152,237" fill="#1e3a8a"/>
+
+      <!-- Válvula adquisiciones -->
+      <circle cx="112" cy="232" r="13" fill="white" stroke="#1e3a8a" stroke-width="2.2"/>
+      <line x1="103" y1="223" x2="121" y2="241" stroke="#1e3a8a" stroke-width="2.5"/>
+      <line x1="121" y1="223" x2="103" y2="241" stroke="#1e3a8a" stroke-width="2.5"/>
+
+      <!-- TUBERÍA DERECHA: Tasa de expiración (Prestamos → nube) -->
+      <line x1="675" y1="207" x2="778" y2="207" stroke="#1e3a8a" stroke-width="3"/>
+      <polygon points="779,202 796,207 779,212" fill="#1e3a8a"/>
+
+      <!-- Válvula expiración -->
+      <circle cx="726" cy="207" r="13" fill="white" stroke="#1e3a8a" stroke-width="2.2"/>
+      <line x1="717" y1="198" x2="735" y2="216" stroke="#1e3a8a" stroke-width="2.5"/>
+      <line x1="735" y1="198" x2="717" y2="216" stroke="#1e3a8a" stroke-width="2.5"/>
+
+      <!-- ── Stocks ── -->
+      <rect x="168" y="165" width="127" height="55" rx="3" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.5"/>
+      <text x="232" y="196" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">Disponibilidad</text>
+
+      <rect x="555" y="179" width="120" height="55" rx="3" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.5"/>
+      <text x="615" y="210" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">Prestamos</text>
+
+      <!-- ── Etiquetas de flujo ── -->
+      <text x="410" y="168" text-anchor="middle" font-size="11" fill="#1e3a8a" font-weight="600">Tasa de devoluciones</text>
+      <text x="410" y="257" text-anchor="middle" font-size="11" fill="#1e3a8a" font-weight="600">Tasa de prestamos</text>
+      <text x="112" y="164" text-anchor="middle" font-size="10" fill="#1e3a8a">Tasa de pérdidas</text>
+      <text x="112" y="256" text-anchor="middle" font-size="10" fill="#1e3a8a">Adquisiciones</text>
+      <text x="726" y="232" text-anchor="middle" font-size="9.5" fill="#1e3a8a">Tasa de expiración</text>
+      <text x="726" y="243" text-anchor="middle" font-size="9.5" fill="#1e3a8a">de prestamos</text>
+
+      <!-- ── Auxiliares ── -->
+
+      <!-- Tiempo promedio -->
+      <ellipse cx="410" cy="108" rx="90" ry="22" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+      <text x="410" y="104" text-anchor="middle" font-size="10" fill="#7c3aed">Tiempo promedio</text>
+      <text x="410" y="117" text-anchor="middle" font-size="10" fill="#7c3aed">de prestamo</text>
+      <line x1="410" y1="130" x2="410" y2="168" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#ia)"/>
+
+      <!-- fraccion de prestamo -->
+      <ellipse cx="315" cy="308" rx="72" ry="20" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+      <text x="315" y="313" text-anchor="middle" font-size="10" fill="#7c3aed">fraccion de prestamo</text>
+      <path d="M 368,296 Q 395,272 407,245" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5,3" fill="none" marker-end="url(#ia)"/>
+
+      <!-- fraccion de perdida -->
+      <ellipse cx="148" cy="110" rx="64" ry="20" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+      <text x="148" y="115" text-anchor="middle" font-size="10" fill="#7c3aed">fraccion de perdida</text>
+      <path d="M 128,130 Q 116,152 112,168" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5,3" fill="none" marker-end="url(#ia)"/>
+
+      <!-- tasa de expiracion -->
+      <ellipse cx="680" cy="308" rx="68" ry="20" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+      <text x="680" y="313" text-anchor="middle" font-size="10" fill="#7c3aed">tasa de expiración</text>
+      <path d="M 704,286 Q 720,260 726,221" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5,3" fill="none" marker-end="url(#ia)"/>
+
+      <!-- Disponibilidad → válvula prestamos (influencia) -->
+      <path d="M 232,220 Q 290,268 395,238" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5,3" fill="none" marker-end="url(#ia)"/>
+
+      <!-- Prestamos → válvula devoluciones (influencia) -->
+      <path d="M 615,179 Q 575,158 425,178" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5,3" fill="none" marker-end="url(#ia)"/>
+
+      <!-- Disponibilidad → válvula pérdidas (influencia) -->
+      <path d="M 188,182 Q 148,182 126,182" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5,3" fill="none" marker-end="url(#ia)"/>
+
+      <!-- Prestamos → válvula expiración (influencia) -->
+      <path d="M 675,207 Q 700,207 712,207" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5,3" fill="none" marker-end="url(#ia)"/>
+
+      <!-- Leyenda visual -->
+      <rect x="20" y="370" width="800" height="38" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+      <text x="36" y="384" font-size="11" fill="#64748b">■ Stock</text>
+      <text x="85" y="384" font-size="11" fill="#64748b">  ✕ Válvula (tasa de flujo)</text>
+      <text x="265" y="384" font-size="11" fill="#64748b">  ○ Nube (fuente/sumidero)</text>
+      <text x="436" y="384" font-size="11" fill="#7c3aed">  - - ► Influencia auxiliar</text>
+      <text x="36" y="400" font-size="11" fill="#64748b">► Flujo directo (tubería)</text>
+      <text x="180" y="400" font-size="11" fill="#64748b">  Flecha sólida = dirección del flujo físico</text>
+    </svg>
+
+    <div class="legend">
+      <h3>Ecuaciones del modelo</h3>
+      <div class="legend-row"><code>Disponibilidad</code><span>= INTEG( Adquisiciones + Tasa_devoluciones − Tasa_prestamos − Tasa_perdidas , 100 )</span></div>
+      <div class="legend-row"><code>Prestamos</code><span>= INTEG( Tasa_prestamos − Tasa_devoluciones − Tasa_Expiracion , 20 )</span></div>
+      <div class="legend-row"><code>Tasa_devoluciones</code><span>= Prestamos / Tiempo_promedio_prestamo</span></div>
+      <div class="legend-row"><code>Tasa_prestamos</code><span>= Disponibilidad × fraccion_prestamo</span></div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(id, el) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      el.classList.add('active');
+    }
+  </script>
+</body>
+</html>
