@@ -109,8 +109,8 @@ def imputar_comodines(ruta_txt_entrada, ruta_txt_salida, reglas):
                             lineas_modificadas += 1
             f_out.write('|'.join(campos) + '\n')
             
-    print(f"✅ Se imputaron {lineas_modificadas} campos vacíos con comodines en todas las variables.")
-    print(f"✅ Se auto-corrigieron {nombres_corregidos} nombres/apellidos (mayúsculas, sin tildes, Ñ->N).")
+    print(f"[OK] Se imputaron {lineas_modificadas} campos vacíos con comodines en todas las variables.")
+    print(f"[OK] Se auto-corrigieron {nombres_corregidos} nombres/apellidos (mayúsculas, sin tildes, Ñ->N).")
     return True
 
 # ==========================================
@@ -214,10 +214,10 @@ def auditar_archivo_txt(ruta_txt, reglas, ruta_log_salida):
             log.write("="*50 + "\n\n")
             for error in errores_encontrados:
                 log.write(error + '\n')
-        print(f"❌ La auditoría falló. Se encontraron {len(errores_encontrados)} errores.")
+        print(f"[ERROR] La auditoría falló. Se encontraron {len(errores_encontrados)} errores.")
         print(f"Revisa el archivo de detalles: {ruta_log_salida}")
     else:
-        print("✅ ¡ÉXITO! El archivo es estructuralmente perfecto. Listo para reportar.")
+        print("[OK] ÉXITO! El archivo es estructuralmente perfecto. Listo para reportar.")
         
         if os.path.exists(ruta_log_salida):
             os.remove(ruta_log_salida)
@@ -230,7 +230,9 @@ if __name__ == "__main__":
     DIRECTORIO_ACTUAL = os.path.dirname(os.path.abspath(__file__))
 
     # --- CONFIGURA TUS ARCHIVOS AQUÍ ---
-    ARCHIVO_EXCEL = os.path.join(DIRECTORIO_ACTUAL, 'COOSALUD.xlsx') # Tu consolidado de este mes
+    # Por defecto valida el archivo de DEMO generado por generar_datos_sinteticos.py.
+    # Para uso real, apunta ARCHIVO_EXCEL a tu consolidado del mes.
+    ARCHIVO_EXCEL = os.path.join(DIRECTORIO_ACTUAL, 'EJEMPLO_202.xlsx')
     ARCHIVO_REGLAS = os.path.join(DIRECTORIO_ACTUAL, 'hoja_anexo.txt')           # El archivo TXT con las reglas de longitud y tipo
     
     ARCHIVO_TXT_CRUDO = os.path.join(DIRECTORIO_ACTUAL, 'RPED_Crudo_Mes.txt')               # Archivo intermedio sin comodines

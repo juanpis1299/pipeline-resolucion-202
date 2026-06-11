@@ -8,6 +8,8 @@
 *.pbix
 *.txt
 !requirements.txt
+# Reglas del instructivo oficial (sin datos personales) — necesarias para la demo
+!validador/hoja_anexo.txt
 
 # Python
 __pycache__/

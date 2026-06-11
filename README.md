@@ -42,9 +42,24 @@ Archivos crudos EPS (.xlsx)          Reglas del Ministerio (instructivo RPED)
 - **Imputación de comodines:** cuando un campo obligatorio viene vacío, se imputa el valor comodín que define la norma según el tipo de variable.
 - **Salida oficial:** archivo TXT pipe-delimited con codificación `utf-8-sig`, listo para el prevalidador del Ministerio.
 
+## 🚀 Demo ejecutable (datos 100% sintéticos)
+
+Puedes probar el validador completo sin datos reales:
+
+```bash
+pip install -r requirements.txt
+cd validador
+python generar_datos_sinteticos.py   # crea EJEMPLO_202.xlsx: 200 pacientes ficticios, 10 con errores inyectados
+python VALIDACION.py                 # exporta a TXT oficial, imputa comodines y audita
+```
+
+Salida esperada: el validador genera el archivo plano oficial, **auto-corrige** lo corregible (nombres con tildes/minúsculas) y reporta en `Reporte_Errores_Validacion.txt` exactamente los errores inyectados — formato de fecha inválido, longitudes de documento incoherentes con el tipo, campos numéricos con letras — citando línea, variable y regla del Ministerio que se incumple.
+
+El generador (`validador/generar_datos_sinteticos.py`) produce registros coherentes con las **406 reglas cruzadas** del instructivo (gestación por edad/sexo, escalas de desarrollo por edad, micronutrientes por edad en meses, tamizajes por sexo), por lo que también sirve como documentación ejecutable de la norma.
+
 ## Datos
 
-Este repositorio contiene **solo código**. Los datos reales son información personal de pacientes protegida por la Ley 1581 de 2012 (habeas data) y nunca se versionan. El `.gitignore` excluye todos los formatos de datos.
+Este repositorio contiene **solo código** y el anexo técnico público de la norma (`validador/hoja_anexo.txt`). Los datos reales son información personal de pacientes protegida por la Ley 1581 de 2012 (habeas data) y nunca se versionan. El `.gitignore` excluye todos los formatos de datos.
 
 ## Stack
 
